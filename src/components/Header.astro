@@ -1,0 +1,109 @@
+---
+import Icon from './Icon.astro';
+import { CONTACT, NAV } from '../data/site';
+import { CATEGORIES, categoryHref, PRODUCTS } from '../data/catalogue';
+
+// Dev serves /a-propos, the build /a-propos.html: compare without the extension.
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => {
+  const h = href.replace(/\.html$/, '');
+  if (h.includes('#')) return false;
+  if (h === '/') return path === '/' || path === '/index';
+  return path === h || path.startsWith(h + '/');
+};
+const inCategory = path.startsWith('/categorie/');
+---
+
+<header class="header" data-header>
+  <div class="container header__inner">
+    <a class="brand" href="/" aria-label="Nord Kyn, accueil">
+      <img class="brand__mark" src="/img/brand/mark.png" alt="" width="212" height="160" />
+      <img class="brand__word" src="/img/brand/wordmark.png" alt="Nord Kyn" width="483" height="72" />
+    </a>
+
+    <nav class="nav" aria-label="Navigation principale">
+      {
+        NAV.map((item) =>
+          item.mega ? (
+            <div class="nav__item">
+              <a class="nav__link" href={item.href} aria-current={inCategory ? 'page' : undefined}>
+                {item.label}
+                <Icon name="chevron" />
+              </a>
+              <div class="mega mega--cats">
+                {CATEGORIES.map((c, i) => (
+                  <a href={categoryHref(c)}>
+                    <span class="mega__thumb">
+                      <img src={c.image} alt="" loading="lazy" width="64" height="64" />
+                    </span>
+                    <span>
+                      <strong>{c.name}</strong>
+                      <span>{c.count > 0 ? `${c.count} produit${c.count > 1 ? 's' : ''}` : 'Sur demande'}</span>
+                    </span>
+                  </a>
+                ))}
+                <a class="mega__all" href="/#produits">
+                  <span>
+                    <strong>Tous les produits</strong>
+                    <span>{PRODUCTS.length} produits dentaires, matériel et consommables</span>
+                  </span>
+                  <i class="mega__go" aria-hidden="true"><Icon name="arrow" /></i>
+                </a>
+              </div>
+            </div>
+          ) : (
+            <a class="nav__link" href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          ),
+        )
+      }
+    </nav>
+
+    <div class="header__cta">
+      <a class="btn btn--ghost btn--sm header__tel" href={CONTACT.telHref}><Icon name="phone" /> {CONTACT.tel}</a>
+      <button class="icon-btn" type="button" data-search-open aria-label="Rechercher un produit">
+        <Icon name="search" />
+      </button>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Basculer entre le thème clair et sombre">
+        <Icon name="moon" class="moon" />
+        <Icon name="sun" class="sun" />
+      </button>
+      <a class="cart-btn" href="/panier.html" aria-label="Panier" data-magnetic>
+        <Icon name="cart" />
+        <span class="cart-btn__label">Panier</span>
+        <span class="cart-btn__count" data-cart-count>0</span>
+      </a>
+      <button class="burger" type="button" aria-label="Menu" aria-expanded="false" data-burger><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<nav class="mobile-menu" aria-label="Menu mobile">
+  <a href="/">Accueil</a>
+  <a href="/#categories">Catégories</a>
+  <div class="sub">
+    {CATEGORIES.map((c) => <a href={categoryHref(c)}>{c.name}</a>)}
+  </div>
+  <a href="/#produits">Produits</a>
+  <a href="/a-propos.html">À propos</a>
+  <a href="/support.html">Centre de Support</a>
+  <a href="/contact.html">Contact</a>
+  <a class="btn btn--primary" href={CONTACT.telHref}><Icon name="phone" /> {CONTACT.tel}</a>
+</nav>
+
+<div class="search" data-search hidden>
+  <div class="search__backdrop" data-search-close></div>
+  <div class="search__panel" role="dialog" aria-modal="true" aria-label="Rechercher un produit">
+    <div class="search__field">
+      <Icon name="search" />
+      <input type="search" placeholder="Rechercher un produit, une marque…" autocomplete="off" spellcheck="false" data-search-input aria-label="Rechercher" />
+      <button type="button" class="search__close" data-search-close aria-label="Fermer"><Icon name="close" /></button>
+    </div>
+    <div class="search__results" data-search-results>
+      <p class="search__hint">Plus de {PRODUCTS.length} produits : composites, ciments, empreintes, endodontie, orthodontie, instruments…</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" data-toast role="status" aria-live="polite"></div>

@@ -1,0 +1,66 @@
+---
+import Icon from './Icon.astro';
+import { COMPANY_LINKS, CONTACT, HOURS, SITE, SOCIAL } from '../data/site';
+import { CATEGORIES, categoryHref } from '../data/catalogue';
+const year = new Date().getFullYear();
+const icons = { Facebook: 'facebook', Instagram: 'instagram' } as const;
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <img class="logo-on-dark" src="/img/brand/logo-full-light.png" alt="Nord Kyn — Matériel dentaire et consommables" width="848" height="286" />
+        <img class="logo-on-light" src="/img/brand/logo-full.png" alt="Nord Kyn — Matériel dentaire et consommables" width="848" height="286" />
+        <p>{SITE.footer}</p>
+        <p>{SITE.footer2}</p>
+        <div class="socials">
+          {
+            SOCIAL.map((s) => (
+              <a href={s.href} target="_blank" rel="noopener" aria-label={s.name}>
+                <Icon name={icons[s.name as keyof typeof icons]} />
+              </a>
+            ))
+          }
+          <a href={`mailto:${CONTACT.email}`} aria-label="E-mail"><Icon name="mail" /></a>
+        </div>
+      </div>
+      <div>
+        <h4>Entreprise</h4>
+        <ul>
+          {COMPANY_LINKS.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h4>Catégories</h4>
+        <ul class="footer__cats">
+          {CATEGORIES.map((c) => <li><a href={categoryHref(c)}>{c.name}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li class="footer__hours">
+            {
+              HOURS.map((h) => (
+                <span>
+                  {h.time}, {h.days}
+                </span>
+              ))
+            }
+          </li>
+          <li><a href={CONTACT.maps} target="_blank" rel="noopener">{CONTACT.street},<br />{CONTACT.district}, {CONTACT.city}</a></li>
+          <li><a href={CONTACT.telHref}>{CONTACT.tel}</a></li>
+          <li><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer__giant" aria-hidden="true">Nord<span>kyn</span></div>
+  <div class="footer__bottom">
+    <div class="container">
+      <span>NORD KYN © {year}. Tous droits réservés.</span>
+      <span>Matériel dentaire et consommables · Témara</span>
+    </div>
+  </div>
+</footer>

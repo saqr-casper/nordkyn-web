@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import CTA from '../components/CTA.astro';
+import { ABOUT, PILLARS } from '../data/about';
+import { BRANDS, CATEGORIES, PRODUCTS } from '../data/catalogue';
+---
+
+<Base title="À propos" description="Nord Kyn, votre partenaire pour la pratique dentaire : des équipements et consommables de qualité, un service personnalisé, à Témara.">
+  <PageHero eyebrow={ABOUT.eyebrow} crumbs={[{ label: 'À propos' }]}>
+    <Fragment slot="title">Votre partenaire pour la <span class="serif">pratique dentaire</span>.</Fragment>
+    <p class="lead" data-reveal style="--d:.2s">{ABOUT.intro[0]}</p>
+  </PageHero>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="split">
+        <div class="split__media split__media--contain" data-reveal>
+          <img src={ABOUT.image.src} alt={ABOUT.image.alt} loading="lazy" />
+        </div>
+        <div class="split__text">
+          <p class="eyebrow" data-reveal>Nord Kyn</p>
+          <h2 class="h2" data-split>Des outils <span class="serif">fiables</span> pour les meilleurs soins</h2>
+          <p data-reveal style="--d:.1s;margin-top:28px">{ABOUT.intro[1]}</p>
+          <div class="mini-facts" data-reveal style="--d:.2s">
+            <div><strong>{PRODUCTS.length}</strong><span>produits</span></div>
+            <div><strong>{CATEGORIES.length}</strong><span>catégories</span></div>
+            <div><strong>{BRANDS.length}</strong><span>marques</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {
+    PILLARS.map((pl, i) => (
+      <section class="section section--tight" style="padding-top:0">
+        <div class="container">
+          <div class="pillar-row" data-reveal>
+            <div class="pillar-row__head">
+              <span class="card__icon">
+                <Icon name={pl.icon} />
+              </span>
+              <p class="eyebrow">
+                <span class="num">0{i + 1}</span> {pl.eyebrow}
+              </p>
+            </div>
+            <div>
+              <h2 class="h2 pillar-row__title">{pl.title}</h2>
+              {pl.text.map((t) => (
+                <p class="pillar-row__text">{t}</p>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <CTA />
+</Base>

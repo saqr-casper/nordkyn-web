@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Shop from '../../components/Shop.astro';
+import CTA from '../../components/CTA.astro';
+import Icon from '../../components/Icon.astro';
+import { CATEGORIES, PRODUCTS, categoryHref, type Category } from '../../data/catalogue';
+import { CONTACT } from '../../data/site';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((c) => ({ params: { slug: c.slug }, props: { category: c } }));
+}
+const { category: c } = Astro.props as { category: Category };
+const products = PRODUCTS.filter((p) => p.categoryId === c.id);
+const others = CATEGORIES.filter((o) => o.id !== c.id);
+const [first, ...rest] = c.name.split(' ');
+---
+
+<Base title={c.name} description={`${c.name} : ${c.text} ${products.length} produits dentaires chez Nord Kyn, à Témara.`} image={c.image}>
+  <PageHero eyebrow={`Catégorie · ${products.length} produit${products.length > 1 ? 's' : ''}`} crumbs={[{ label: 'Catégories', href: '/#categories' }, { label: c.name }]} art={c.image} photo>
+    <Fragment slot="title">{first}{rest.length > 0 && ' '}{rest.length > 0 && <span class="serif">{rest.join(' ')}</span>}</Fragment>
+    <p class="lead" data-reveal style="--d:.2s">{c.text}</p>
+  </PageHero>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      {
+        products.length > 0 ? (
+          <Shop products={products} />
+        ) : (
+          <div class="shop__empty shop__empty--static">
+            <Icon name="grid" />
+            <h3>Aucun produit n’est encore en ligne dans cette catégorie.</h3>
+            <p>
+              Contactez-nous pour vos besoins en équipement : notre équipe vous répond au <a href={CONTACT.telHref}>{CONTACT.tel}</a> ou par{' '}
+              <a href="/contact.html">formulaire</a>.
+            </p>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section section--tight" style="padding-top:0">
+    <div class="container">
+      <p class="eyebrow" data-reveal>Autres catégories</p>
+      <div class="cat-links" data-reveal>
+        {
+          others.map((o) => (
+            <a href={categoryHref(o)}>
+              <img src={o.image} alt="" loading="lazy" width="56" height="56" />
+              <span>
+                <strong>{o.name}</strong>
+                <small>{o.count > 0 ? `${o.count} produit${o.count > 1 ? 's' : ''}` : 'Sur demande'}</small>
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CTA />
+</Base>

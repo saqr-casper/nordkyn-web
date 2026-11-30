@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import Legal from '../components/Legal.astro';
+import { CGV } from '../data/legal';
+---
+
+<Base title="Conditions Générales de Vente" description="Conditions Générales de Vente de Nord Kyn : produits et prix, commandes, paiement, livraison, droit de rétractation.">
+  <Legal page={CGV} crumb="Conditions Générales de Vente" />
+</Base>

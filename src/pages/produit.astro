@@ -1,0 +1,165 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import CTA from '../components/CTA.astro';
+import { CONTACT } from '../data/site';
+---
+
+<!-- One page for every product, at the current address: /produit.html?id=<id>. -->
+<Base title="Produit" description="Fiche produit Nord Kyn : description, marque, prix en MAD et ajout au panier.">
+  <section class="pdp" data-pdp>
+    <div class="container">
+      <nav class="crumbs" aria-label="Fil d’Ariane">
+        <a href="/">Accueil</a>
+        <span aria-hidden="true">/</span>
+        <a href="/#produits" data-pdp-cat>Produits</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" data-pdp-crumb>…</span>
+      </nav>
+
+      <div class="pdp__grid">
+        <div class="pdp__media">
+          <div data-tilt="6">
+            <div class="product__stage" data-tilt-target>
+              <img data-pdp-img alt="" hidden />
+            </div>
+          </div>
+        </div>
+
+        <div class="pdp__info">
+          <p class="product__kicker" data-pdp-kicker>&nbsp;</p>
+          <h1 class="pdp__title" data-pdp-title><span class="skeleton" style="width:80%"></span><span class="skeleton" style="width:55%"></span></h1>
+          <div class="pdp__meta">
+            <span class="chip" data-pdp-brand hidden></span>
+            <span class="chip chip--quiet" data-pdp-ref hidden></span>
+          </div>
+          <p class="pdp__price" data-pdp-price>&nbsp;</p>
+          <p class="pdp__tax">Prix en dirhams marocains (MAD), toutes taxes comprises.</p>
+
+          <div class="pdp__buy">
+            <div class="qty" data-qty>
+              <button type="button" data-step="-1" aria-label="Diminuer la quantité"><Icon name="minus" /></button>
+              <input type="number" id="pdp-qty" min="1" max="999" value="1" inputmode="numeric" aria-label="Quantité" />
+              <button type="button" data-step="1" aria-label="Augmenter la quantité"><Icon name="plus" /></button>
+            </div>
+            <button class="btn btn--primary pdp__add" type="button" data-add data-qty="#pdp-qty" data-magnetic disabled>
+              <Icon name="cart" /> Ajouter au panier
+            </button>
+          </div>
+          <a class="link-arrow pdp__cart" href="/panier.html">Voir le panier <Icon name="arrow" /></a>
+
+          <div class="pdp__desc" data-pdp-desc>
+            <span class="skeleton"></span><span class="skeleton"></span><span class="skeleton" style="width:70%"></span>
+          </div>
+
+          <ul class="perks">
+            <li><Icon name="card" /><span><strong>Paiement</strong> en ligne par carte bancaire via CMI, ou à la livraison</span></li>
+            <li><Icon name="truck" /><span><strong>Livraison</strong> à l’adresse indiquée lors de la commande</span></li>
+            <li><Icon name="phone" /><span><strong>Une question ?</strong> Appelez-nous au <a href={CONTACT.telHref}>{CONTACT.tel}</a></span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pdp__missing" data-pdp-missing hidden>
+        <h1 class="h2">Produit <span class="serif">introuvable</span></h1>
+        <p class="lead">Ce produit n’est plus en ligne, ou l’adresse est incomplète.</p>
+        <div class="btn-row" style="margin-top:28px">
+          <a class="btn btn--primary" href="/#produits">Voir tous les produits <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" data-related hidden>
+    <div class="container">
+      <div class="section-head" style="margin-bottom:40px">
+        <div>
+          <p class="eyebrow" data-related-eyebrow>Dans la même catégorie</p>
+          <h2 class="h2" style="font-size:clamp(1.9rem,3.4vw,3rem)">Dans la même <span class="serif">catégorie</span></h2>
+        </div>
+        <a class="btn btn--ghost btn--sm" href="/#produits" data-related-all style="justify-self:end">Toute la catégorie <Icon name="arrow" /></a>
+      </div>
+      <div class="products products--shop" data-related-grid></div>
+    </div>
+  </section>
+
+  <CTA />
+
+  <script>
+    import { cardHTML, esc, formatPrice, loadCatalogue } from '../scripts/store';
+
+    const root = document.querySelector<HTMLElement>('[data-pdp]')!;
+    const $ = <T extends HTMLElement>(k: string) => root.querySelector<T>(`[data-pdp-${k}]`)!;
+
+    // Quantity stepper.
+    const qty = root.querySelector<HTMLInputElement>('#pdp-qty')!;
+    root.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
+      b.addEventListener('click', () => {
+        qty.value = String(Math.min(999, Math.max(1, (Number(qty.value) || 1) + Number(b.dataset.step))));
+      }),
+    );
+
+    async function show() {
+      const id = new URLSearchParams(location.search).get('id');
+      const { products, categories } = await loadCatalogue();
+      const p = products.find((x) => String(x.id) === id);
+
+      if (!p) {
+        root.querySelector('.pdp__grid')?.remove();
+        root.querySelector('.crumbs')?.remove();
+        $('missing').hidden = false;
+        document.title = 'Produit introuvable — Nord Kyn';
+      } else {
+        const cat = categories.find((c) => c.id === p.c);
+        document.title = `${p.n} — Nord Kyn`;
+        document.querySelector('meta[name="description"]')?.setAttribute('content', p.d.slice(0, 155));
+        const catLink = $<HTMLAnchorElement>('cat');
+        if (cat) {
+          catLink.textContent = cat.name;
+          catLink.href = `/categorie/${cat.slug}.html`;
+        }
+        $('crumb').textContent = p.n;
+        $('kicker').textContent = cat?.name ?? 'Produit dentaire';
+        $('title').textContent = p.n;
+        if (p.b) {
+          $('brand').textContent = p.b;
+          $('brand').hidden = false;
+        }
+        if (p.r) {
+          $('ref').textContent = `Réf. ${p.r}`;
+          $('ref').hidden = false;
+        }
+        $('price').textContent = formatPrice(p.p);
+        $('desc').innerHTML = p.d ? `<p>${esc(p.d)}</p>` : '<p>Description à venir.</p>';
+        const img = $<HTMLImageElement>('img');
+        if (p.i) {
+          img.src = p.i;
+          img.alt = p.n;
+        } else {
+          img.src = '/img/brand/mark.png';
+          img.classList.add('is-placeholder');
+        }
+        img.hidden = false;
+        const add = root.querySelector<HTMLButtonElement>('[data-add]')!;
+        add.dataset.add = String(p.id);
+        add.disabled = false;
+
+        // Same category: the neighbours in the catalogue's order.
+        const same = products.filter((x) => x.c === p.c && x.id !== p.id);
+        const at = Math.max(0, same.findIndex((x) => x.id > p.id));
+        const pick = [...same.slice(at), ...same.slice(0, at)].slice(0, 4);
+        if (pick.length) {
+          const rel = document.querySelector<HTMLElement>('[data-related]')!;
+          rel.querySelector('[data-related-grid]')!.innerHTML = pick.map((x) => cardHTML(x, cat?.name)).join('');
+          if (cat) {
+            rel.querySelector<HTMLAnchorElement>('[data-related-all]')!.href = `/categorie/${cat.slug}.html`;
+            rel.querySelector('[data-related-eyebrow]')!.textContent = cat.name;
+          }
+          rel.hidden = false;
+        }
+      }
+      root.classList.add('is-loaded');
+    }
+    show();
+  </script>
+</Base>

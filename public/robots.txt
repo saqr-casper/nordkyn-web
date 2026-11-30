@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /panier.html
+Disallow: /commande.html
+
+Sitemap: https://nordkyn.ma/sitemap.xml

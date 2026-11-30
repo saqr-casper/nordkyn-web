@@ -1,0 +1,32 @@
+---
+interface Props {
+  eyebrow: string;
+  crumbs?: { label: string; href?: string }[];
+  art?: string;
+  /** The art is a photograph (not a cut-out product): shown as a rounded, edge-faded panel. */
+  photo?: boolean;
+}
+const { eyebrow, crumbs = [], art, photo = false } = Astro.props;
+---
+
+<section class:list={['page-hero', { 'page-hero--photo': art && photo }]}>
+  {art && <img class:list={['page-hero__art', { 'page-hero__art--photo': photo }]} src={art} alt="" aria-hidden="true" />}
+  <div class="container">
+    {
+      crumbs.length > 0 && (
+        <nav class="crumbs" aria-label="Fil d’Ariane" data-reveal>
+          <a href="/">Accueil</a>
+          {crumbs.map((c) => (
+            <>
+              <span aria-hidden="true">/</span>
+              {c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+            </>
+          ))}
+        </nav>
+      )
+    }
+    <p class="eyebrow" data-reveal>{eyebrow}</p>
+    <h1 class="h1" data-split><slot name="title" /></h1>
+    <slot />
+  </div>
+</section>

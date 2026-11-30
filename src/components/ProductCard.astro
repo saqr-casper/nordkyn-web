@@ -1,0 +1,37 @@
+---
+import Icon from './Icon.astro';
+import { categoryOf, formatPrice, productHref, type Product } from '../data/catalogue';
+interface Props {
+  product: Product;
+  index?: number;
+}
+const { product: p, index = 0 } = Astro.props;
+const cat = categoryOf(p);
+const search = `${p.name} ${p.brand} ${cat?.name ?? ''}`
+  .normalize('NFD')
+  .replace(/[̀-ͯ]/g, '')
+  .toLowerCase();
+---
+
+<article class="scard" data-product data-id={p.id} data-cat={p.categoryId} data-brand={p.brand} data-price={p.price} data-order={index} data-search={search}>
+  <a class="scard__media" href={productHref(p)} tabindex="-1" aria-hidden="true">
+    {p.brand && <span class="scard__tag">{p.brand}</span>}
+    {
+      p.thumb ? (
+        <img src={p.thumb} alt="" loading="lazy" decoding="async" width="440" height="440" />
+      ) : (
+        <img class="scard__none" src="/img/brand/mark.png" alt="" loading="lazy" decoding="async" />
+      )
+    }
+  </a>
+  <div class="scard__body">
+    <div class="scard__kicker">{cat?.name}</div>
+    <h3 class="scard__title"><a href={productHref(p)}>{p.name}</a></h3>
+    <div class="scard__foot">
+      <span class="price">{formatPrice(p.price)}</span>
+      <button class="scard__add" type="button" data-add={p.id} aria-label={`Ajouter « ${p.name} » au panier`}>
+        <Icon name="plus" />
+      </button>
+    </div>
+  </div>
+</article>

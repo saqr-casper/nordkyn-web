@@ -1,0 +1,133 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { CONTACT } from '../data/site';
+---
+
+<Base title="Commande" description="Finalisez votre commande Nord Kyn.">
+  <PageHero eyebrow="Commande" crumbs={[{ label: 'Panier', href: '/panier.html' }, { label: 'Commande' }]}>
+    <Fragment slot="title">Vos <span class="serif">informations</span>.</Fragment>
+    <p class="lead" data-reveal style="--d:.2s">Remplissez vos coordonnées afin que nous puissions traiter votre commande et organiser la livraison.</p>
+  </PageHero>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="checkout" data-checkout>
+        <!-- Posts the same payload as the current site: { nom, telephone, email, adresse, ville, produits }. -->
+        <form class="form" id="order-form" data-order novalidate>
+          <div class="form__grid">
+            <div class="field field--full">
+              <label for="nom">Nom complet</label>
+              <input type="text" id="nom" name="nom" placeholder="Votre nom complet" autocomplete="name" required />
+            </div>
+            <div class="field">
+              <label for="telephone">Téléphone</label>
+              <input type="tel" id="telephone" name="telephone" placeholder="06 XX XX XX XX" autocomplete="tel" required />
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" placeholder="votre@email.com" autocomplete="email" required />
+            </div>
+            <div class="field field--full">
+              <label for="adresse">Adresse de livraison</label>
+              <textarea id="adresse" name="adresse" placeholder="Votre adresse complète" rows="4" autocomplete="street-address" required></textarea>
+            </div>
+            <div class="field field--full">
+              <label for="ville">Ville</label>
+              <input type="text" id="ville" name="ville" placeholder="Votre ville" autocomplete="address-level2" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn--primary" data-magnetic>Envoyer la commande <Icon name="arrow" /></button>
+          <p class="form__note">
+            En passant commande, vous acceptez nos <a href="/cgv.html">Conditions Générales de Vente</a>. Vos données sont traitées selon notre
+            <a href="/confidentialite.html">politique de confidentialité</a>.
+          </p>
+          <p class="form__error" data-order-error hidden>
+            La commande n’a pas pu être envoyée. Réessayez dans un instant, ou appelez-nous au <a href={CONTACT.telHref}>{CONTACT.tel}</a>.
+          </p>
+        </form>
+
+        <aside class="cart__summary checkout__summary">
+          <h2>Votre commande</h2>
+          <div class="mini-lines" data-order-lines></div>
+          <dl>
+            <div class="cart__total"><dt>Total</dt><dd data-order-total>0 MAD</dd></div>
+          </dl>
+          <ul class="perks perks--compact">
+            <li><Icon name="card" /><span>Règlement en ligne par carte bancaire via CMI ou à la livraison</span></li>
+            <li><Icon name="truck" /><span>Livraison à l’adresse indiquée</span></li>
+          </ul>
+          <a class="link-arrow" href="/panier.html">Modifier le panier <Icon name="arrow" /></a>
+        </aside>
+      </div>
+
+      <div class="cart-empty" data-order-empty hidden>
+        <span class="cart-empty__icon"><Icon name="cart" /></span>
+        <h2 class="h3">Votre panier est vide.</h2>
+        <p class="muted">Ajoutez des produits avant de passer commande.</p>
+        <a class="btn btn--primary" href="/#produits">Découvrir nos produits <Icon name="arrow" /></a>
+      </div>
+
+      <div class="cart-empty order-done" data-order-done hidden>
+        <span class="cart-empty__icon"><Icon name="check" /></span>
+        <h2 class="h3">Commande enregistrée.</h2>
+        <p class="muted">Numéro de commande : <strong data-order-id></strong>. Notre équipe vous contacte pour organiser la livraison.</p>
+        <a class="btn btn--primary" href="/">Retour à l’accueil <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { esc, formatPrice, readCart, writeCart, cartTotal } from '../scripts/store';
+
+    const form = document.querySelector<HTMLFormElement>('[data-order]')!;
+    const box = document.querySelector<HTMLElement>('[data-checkout]')!;
+    const error = form.querySelector<HTMLElement>('[data-order-error]')!;
+    const lines = readCart();
+
+    if (!lines.length) {
+      box.hidden = true;
+      document.querySelector<HTMLElement>('[data-order-empty]')!.hidden = false;
+    } else {
+      document.querySelector('[data-order-lines]')!.innerHTML = lines
+        .map((l) => `<div class="mini-line"><span>${esc(l.nom)} <small>× ${l.quantite}</small></span><b>${formatPrice(Number(l.prix) * l.quantite)}</b></div>`)
+        .join('');
+      document.querySelector('[data-order-total]')!.textContent = formatPrice(cartTotal(lines));
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      error.hidden = true;
+      if (!form.reportValidity()) return;
+      const panier = readCart();
+      if (!panier.length) return;
+      const d = new FormData(form);
+      const commande = {
+        nom: String(d.get('nom')),
+        telephone: String(d.get('telephone')),
+        email: String(d.get('email')),
+        adresse: String(d.get('adresse')),
+        ville: String(d.get('ville')),
+        produits: panier,
+      };
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      button.disabled = true;
+      try {
+        const res = await fetch('/commandes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(commande) });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || res.statusText);
+        writeCart([]);
+        box.hidden = true;
+        const done = document.querySelector<HTMLElement>('[data-order-done]')!;
+        done.querySelector('[data-order-id]')!.textContent = String(data.commandeId ?? '');
+        done.hidden = false;
+        scrollTo({ top: 0 });
+      } catch {
+        error.hidden = false;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</Base>

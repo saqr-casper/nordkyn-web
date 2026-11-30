@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { CONTACT } from '../data/site';
+---
+
+<Base title="Panier" description="Votre panier Nord Kyn.">
+  <PageHero eyebrow="Votre panier" crumbs={[{ label: 'Panier' }]}>
+    <Fragment slot="title">Votre <span class="serif">sélection</span>.</Fragment>
+  </PageHero>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="cart" data-cart>
+        <div class="cart__lines" data-cart-lines>
+          <div class="cart__loading"><span class="skeleton"></span><span class="skeleton"></span></div>
+        </div>
+        <aside class="cart__summary" data-cart-summary hidden>
+          <h2>Récapitulatif</h2>
+          <dl>
+            <div><dt>Articles</dt><dd data-cart-items>0</dd></div>
+            <div class="cart__total"><dt>Total</dt><dd data-cart-total>0 MAD</dd></div>
+          </dl>
+          <p class="cart__tax">Prix en MAD, toutes taxes comprises.</p>
+          <a class="btn btn--primary" href="/commande.html" data-magnetic>Passer la commande <Icon name="arrow" /></a>
+          <a class="link-arrow" href="/#produits">Continuer mes achats <Icon name="arrow" /></a>
+          <ul class="perks perks--compact">
+            <li><Icon name="card" /><span>Carte bancaire via CMI ou paiement à la livraison</span></li>
+            <li><Icon name="phone" /><span>Une question ? <a href={CONTACT.telHref}>{CONTACT.tel}</a></span></li>
+          </ul>
+        </aside>
+      </div>
+
+      <div class="cart-empty" data-cart-empty hidden>
+        <span class="cart-empty__icon"><Icon name="cart" /></span>
+        <h2 class="h3">Votre panier est vide.</h2>
+        <p class="muted">Parcourez nos catégories et ajoutez vos produits en un clic.</p>
+        <a class="btn btn--primary" href="/#produits" data-magnetic>Découvrir nos produits <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { esc, formatPrice, loadCatalogue, readCart, removeFromCart, setQuantity, cartCount, cartTotal } from '../scripts/store';
+
+    const linesEl = document.querySelector<HTMLElement>('[data-cart-lines]')!;
+    const summary = document.querySelector<HTMLElement>('[data-cart-summary]')!;
+    const empty = document.querySelector<HTMLElement>('[data-cart-empty]')!;
+    const cart = document.querySelector<HTMLElement>('[data-cart]')!;
+
+    async function render() {
+      const lines = readCart();
+      if (!lines.length) {
+        cart.hidden = true;
+        empty.hidden = false;
+        return;
+      }
+      const { products } = await loadCatalogue();
+      linesEl.innerHTML = lines
+        .map((l) => {
+          const p = products.find((x) => x.id === l.id);
+          const href = `/produit.html?id=${l.id}`;
+          return `<article class="line" data-line="${l.id}">
+            <a class="line__img" href="${href}">${p?.t ? `<img src="${esc(p.t)}" alt="">` : ''}</a>
+            <div class="line__info">
+              <a href="${href}"><strong>${esc(l.nom)}</strong></a>
+              <small>${esc(l.marque || '')}${l.marque ? ' · ' : ''}${formatPrice(Number(l.prix))} l’unité</small>
+            </div>
+            <div class="qty qty--sm">
+              <button type="button" data-dec aria-label="Diminuer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+              <input type="number" min="1" max="999" value="${l.quantite}" inputmode="numeric" aria-label="Quantité" data-q />
+              <button type="button" data-inc aria-label="Augmenter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+            <strong class="line__sum">${formatPrice(Number(l.prix) * l.quantite)}</strong>
+            <button class="line__remove" type="button" data-remove aria-label="Retirer du panier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5A1.6 1.6 0 0 0 8.6 21h6.8a1.6 1.6 0 0 0 1.6-1.5L18 7M9 7V4.5h6V7"/></svg></button>
+          </article>`;
+        })
+        .join('');
+      summary.hidden = false;
+      summary.querySelector('[data-cart-items]')!.textContent = String(cartCount(lines));
+      summary.querySelector('[data-cart-total]')!.textContent = formatPrice(cartTotal(lines));
+    }
+
+    linesEl.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const line = t.closest<HTMLElement>('[data-line]');
+      if (!line) return;
+      const id = Number(line.dataset.line);
+      const q = Number(line.querySelector<HTMLInputElement>('[data-q]')!.value) || 1;
+      if (t.closest('[data-inc]')) setQuantity(id, q + 1);
+      else if (t.closest('[data-dec]')) setQuantity(id, Math.max(1, q - 1));
+      else if (t.closest('[data-remove]')) removeFromCart(id);
+      else return;
+      render();
+    });
+    linesEl.addEventListener('change', (e) => {
+      const input = (e.target as HTMLElement).closest<HTMLInputElement>('[data-q]');
+      const line = input?.closest<HTMLElement>('[data-line]');
+      if (!input || !line) return;
+      setQuantity(Number(line.dataset.line), Number(input.value) || 1);
+      render();
+    });
+    render();
+  </script>
+</Base>

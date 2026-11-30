@@ -1,0 +1,126 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { SERVICES } from '../data/about';
+import { CONTACT, HOURS, SOCIAL } from '../data/site';
+const socialIcons = { Facebook: 'facebook', Instagram: 'instagram' } as const;
+---
+
+<Base title="Contact" description="Contactez Nord Kyn à Témara : téléphone, e-mail, horaires et formulaire. Devis personnalisés et commandes en gros pour les professionnels dentaires.">
+  <PageHero eyebrow="Contact" crumbs={[{ label: 'Contact' }]}>
+    <Fragment slot="title">Comment pouvons-nous <span class="serif">vous aider</span> ?</Fragment>
+    <p class="lead" data-reveal style="--d:.2s">
+      Chez NORD KYN, nous mettons tout en œuvre pour répondre à vos besoins, que vous soyez un professionnel dentaire ou un distributeur. Notre équipe est
+      disponible pour toute demande, suggestion ou question.
+    </p>
+  </PageHero>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <p class="eyebrow" data-reveal>Dites-nous comment nous pouvons vous accompagner</p>
+      <div class="services">
+        {
+          SERVICES.map((s, i) => (
+            <div class="card" data-reveal style={`--d:${i * 0.08}s`}>
+              <div class="card__icon">
+                <Icon name={s.icon} />
+              </div>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0" id="formulaire">
+    <div class="container">
+      <div class="contact">
+        <form class="form" data-mailto={CONTACT.email} data-reveal>
+          <p class="eyebrow">Formulaire de contact</p>
+          <h2 class="h2" style="font-size:clamp(2rem,3.4vw,3rem);margin-bottom:32px">Écrivez-<span class="serif">nous</span>.</h2>
+          <div class="form__grid">
+            <div class="field">
+              <label for="contact-name">Nom</label>
+              <input id="contact-name" name="nom" type="text" placeholder="Votre nom" autocomplete="name" required />
+            </div>
+            <div class="field">
+              <label for="contact-email">Email</label>
+              <input id="contact-email" name="email" type="email" placeholder="votre@email.com" autocomplete="email" required />
+            </div>
+            <div class="field field--full">
+              <label for="contact-subject">Sujet</label>
+              <input id="contact-subject" name="sujet" type="text" placeholder="Objet de votre message" />
+            </div>
+            <div class="field field--full">
+              <label for="contact-message">Message</label>
+              <textarea id="contact-message" name="message" placeholder="Votre message" required></textarea>
+            </div>
+          </div>
+          <button type="submit" class="btn btn--primary" data-magnetic>Envoyer <Icon name="arrow" /></button>
+          <p class="form__note" data-sent hidden>Votre logiciel de messagerie s’ouvre avec votre message : il ne reste qu’à l’envoyer.</p>
+        </form>
+
+        <div class="info" data-reveal style="--d:.1s">
+          <a class="info__item" href={CONTACT.maps} target="_blank" rel="noopener">
+            <Icon name="pin" />
+            <div><small>Adresse</small>{CONTACT.street}, {CONTACT.district}, {CONTACT.city}</div>
+          </a>
+          <a class="info__item" href={CONTACT.telHref}>
+            <Icon name="phone" />
+            <div><small>Contactez-nous</small>{CONTACT.tel}</div>
+          </a>
+          <a class="info__item" href={`mailto:${CONTACT.email}`}>
+            <Icon name="mail" />
+            <div><small>Email</small>{CONTACT.email}</div>
+          </a>
+          <div class="info__item">
+            <Icon name="clock" />
+            <div>
+              <small>Horaires d’ouverture</small>
+              {
+                HOURS.map((h) => (
+                  <span class="info__line">
+                    {h.time}, {h.days}
+                  </span>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" style="padding-top:0">
+    <div class="container">
+      <div class="locate" data-reveal>
+        <div>
+          <p class="eyebrow">Nous trouver</p>
+          <h2 class="h2">Notre <span class="serif">emplacement</span>.</h2>
+          <p class="lead" style="margin-top:18px">Retrouvez-nous à Témara.</p>
+          <div class="btn-row" style="margin-top:28px">
+            <a class="btn btn--primary" href={CONTACT.maps} target="_blank" rel="noopener" data-magnetic>Voir la carte <Icon name="arrow-up-right" /></a>
+          </div>
+        </div>
+        <div>
+          <p class="eyebrow">Suivez-nous</p>
+          <h2 class="h2">Suivez <span class="serif">Nord Kyn</span>.</h2>
+          <p class="lead" style="margin-top:18px">Retrouvez nos actualités et nos nouveautés sur nos réseaux sociaux.</p>
+          <div class="socials">
+            {
+              SOCIAL.map((s) => (
+                <a href={s.href} target="_blank" rel="noopener" aria-label={s.name}>
+                  <Icon name={socialIcons[s.name as keyof typeof socialIcons]} />
+                </a>
+              ))
+            }
+            <a href={`mailto:${CONTACT.email}`} aria-label="E-mail"><Icon name="mail" /></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

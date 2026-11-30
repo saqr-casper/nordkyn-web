@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Legal from '../components/Legal.astro';
+import Icon from '../components/Icon.astro';
+import { PRIVACY } from '../data/legal';
+---
+
+<Base title="Politique de confidentialité" description="Politique de confidentialité de Nord Kyn : protection de vos données, confidentialité, vos droits (loi 09-08).">
+  <Legal page={PRIVACY} crumb="Politique de confidentialité">
+    <div class="btn-row" style="margin-top:8px">
+      <a class="btn btn--ghost btn--sm" href="/contact.html">Nous contacter <Icon name="arrow" /></a>
+    </div>
+  </Legal>
+</Base>

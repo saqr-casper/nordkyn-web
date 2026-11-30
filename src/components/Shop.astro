@@ -1,0 +1,80 @@
+---
+import Icon from './Icon.astro';
+import ProductCard from './ProductCard.astro';
+import { CATEGORIES, PRODUCTS, type Product } from '../data/catalogue';
+import { CONTACT } from '../data/site';
+
+/** The catalogue: every product is in the page (search engines read it), filtered in place. */
+interface Props {
+  products?: Product[];
+  chips?: boolean;
+}
+const { products = PRODUCTS, chips = false } = Astro.props;
+const brands = [...new Set(products.map((p) => p.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+---
+
+<div class="shop" data-shop>
+  <div class="shop__bar">
+    <label class="shop__search">
+      <Icon name="search" />
+      <input type="search" placeholder="Rechercher un produit, une marque…" data-shop-search aria-label="Rechercher dans les produits" />
+    </label>
+    <div class="shop__selects">
+      {
+        brands.length > 1 && (
+          <label class="select">
+            <span class="sr-only">Marque</span>
+            <select data-shop-brand>
+              <option value="">Toutes les marques</option>
+              {brands.map((b) => (
+                <option value={b}>{b}</option>
+              ))}
+            </select>
+            <Icon name="chevron" />
+          </label>
+        )
+      }
+      <label class="select">
+        <span class="sr-only">Trier</span>
+        <select data-shop-sort>
+          <option value="">Trier : sélection</option>
+          <option value="price-asc">Prix croissant</option>
+          <option value="price-desc">Prix décroissant</option>
+          <option value="name">Nom, de A à Z</option>
+        </select>
+        <Icon name="chevron" />
+      </label>
+    </div>
+  </div>
+
+  {
+    chips && (
+      <div class="chips" role="tablist" aria-label="Catégories">
+        <button type="button" class="chip-btn is-on" data-shop-cat="" role="tab" aria-selected="true">
+          Tous <small>{PRODUCTS.length}</small>
+        </button>
+        {CATEGORIES.filter((c) => c.count > 0).map((c) => (
+          <button type="button" class="chip-btn" data-shop-cat={c.id} data-slug={c.slug} role="tab" aria-selected="false">
+            {c.name} <small>{c.count}</small>
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  <p class="shop__count" aria-live="polite"><strong data-shop-count>{products.length}</strong> produits</p>
+
+  <div class="products products--shop">
+    {products.map((p, i) => <ProductCard product={p} index={i} />)}
+  </div>
+
+  <div class="shop__empty" data-shop-empty hidden>
+    <Icon name="search" />
+    <h3>Aucun produit ne correspond à votre recherche.</h3>
+    <p>Essayez un autre mot, ou contactez-nous : notre équipe vous répond au <a href={CONTACT.telHref}>{CONTACT.tel}</a>.</p>
+  </div>
+
+  <div class="shop__more">
+    <button type="button" class="btn btn--ghost" data-shop-more hidden>Afficher plus de produits <Icon name="plus" /></button>
+  </div>
+</div>

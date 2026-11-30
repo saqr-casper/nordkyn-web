@@ -1,0 +1,35 @@
+---
+import Icon from './Icon.astro';
+import { CONTACT, HOURS } from '../data/site';
+---
+
+<section class="section section--tight" id="contact">
+  <div class="container">
+    <div class="cta" data-reveal>
+      <div class="cta__grid">
+        <div>
+          <p class="eyebrow">Contact</p>
+          <h2 class="h2" data-split>Comment pouvons-nous <span class="serif">vous aider</span> ?</h2>
+          <p class="cta__hours">
+            {
+              HOURS.map((h) => (
+                <span>
+                  <Icon name="clock" /> {h.days} · {h.time}
+                </span>
+              ))
+            }
+          </p>
+          <div class="btn-row" style="margin-top:32px">
+            <a class="btn btn--primary" href="/contact.html" data-magnetic>Écrivez-nous <Icon name="arrow" /></a>
+            <a class="btn btn--ghost" href={CONTACT.maps} target="_blank" rel="noopener"><Icon name="pin" /> Nous trouver</a>
+          </div>
+        </div>
+        <div class="cta__contact">
+          <a href={CONTACT.telHref}><span><small>Téléphone</small><strong>{CONTACT.tel}</strong></span><Icon name="phone" /></a>
+          <a href={`mailto:${CONTACT.email}`}><span><small>E-mail</small><strong>{CONTACT.email}</strong></span><Icon name="mail" /></a>
+          <a href={CONTACT.maps} target="_blank" rel="noopener"><span><small>Adresse</small><strong>{CONTACT.street}, {CONTACT.city}</strong></span><Icon name="pin" /></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

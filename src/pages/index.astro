@@ -1,0 +1,295 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Shop from '../components/Shop.astro';
+import CTA from '../components/CTA.astro';
+import { CONTACT, ORDERING, SITE, SOCIAL } from '../data/site';
+import { ABOUT, PILLARS } from '../data/about';
+import { BRANDS, CATEGORIES, PRODUCTS, categoryHref } from '../data/catalogue';
+const marquee = BRANDS.slice(0, 16).map((b) => b.name);
+const FACTS = [
+  { value: String(PRODUCTS.length), label: 'produits dentaires en ligne, avec leur prix' },
+  { value: String(CATEGORIES.length), label: 'catégories, du cabinet au laboratoire' },
+  { value: String(BRANDS.length), label: 'marques, dont 3M, Ivoclar, GC, Ultradent…' },
+  { value: '24 h', label: 'pour vous répondre, en jours ouvrables' },
+];
+const stepIcons = ['cart', 'receipt', 'truck'] as const;
+
+// The shop for search engines: address, phone, hours and position, as on the current site.
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'Store',
+  name: 'Nord Kyn',
+  description: SITE.description,
+  url: new URL('/', Astro.site).href,
+  logo: new URL('/img/brand/logo-full.png', Astro.site).href,
+  image: new URL('/img/about/hero-dentaire.webp', Astro.site).href,
+  telephone: CONTACT.telIntl,
+  email: CONTACT.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: `${CONTACT.street}, ${CONTACT.district}`,
+    addressLocality: CONTACT.city,
+    addressCountry: 'MA',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: CONTACT.geo.lat, longitude: CONTACT.geo.lng },
+  hasMap: CONTACT.maps,
+  openingHoursSpecification: [
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '18:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '10:00', closes: '14:00' },
+  ],
+  currenciesAccepted: 'MAD',
+  sameAs: SOCIAL.map((s) => s.href),
+};
+---
+
+<Base>
+  <link slot="head" rel="preload" href="/img/brand/mark.png" as="image" />
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(business)} />
+
+  <!-- The pinned 3D stage: hero → anatomy → assembly → outro, all on one scroll. -->
+  <section class="stage" data-stage aria-label="Nord Kyn">
+    <div class="stage__pin" data-pin>
+      <div class="stage__bg"></div>
+      <div class="stage__grid"></div>
+      <canvas class="stage__canvas" data-canvas aria-hidden="true"></canvas>
+      <img class="stage__fallback" src="/img/about/hero-dentaire.webp" alt="Cabinet dentaire équipé" />
+      <div class="stage__vignette"></div>
+      <svg class="stage__lines" data-lines aria-hidden="true"></svg>
+
+      <div class="beat beat--hero" data-beat="-1,0.19">
+        <div class="container">
+          <div>
+            <p class="eyebrow">Nord Kyn · Fournitures dentaires</p>
+            <h1 class="display display--long">Tout pour votre <span class="serif">cabinet</span> dentaire.</h1>
+            <p class="lead">Découvrez notre sélection de matériel, consommables et équipements dentaires pour les professionnels.</p>
+            <div class="btn-row">
+              <a class="btn btn--primary" href="#produits" data-magnetic>Découvrir nos produits <Icon name="arrow" /></a>
+              <a class="btn btn--ghost" href="#categories">Nos catégories</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="beat beat--title" data-beat="0.24,0.8">
+        <p class="eyebrow" style="justify-content:center">Turbine Skyma LED · classe A · 4T</p>
+        <h2 class="h2">Anatomie d’une <span class="serif">turbine</span></h2>
+      </div>
+
+      <div class="callout" data-callout="bur" data-side="right" data-at="0.4">
+        <span class="callout__k">01 · Fraise</span>
+        <h3>Diamantée, tige FG</h3>
+        <p>Préparation des cavités, réduction occlusale : un instrument de base au quotidien.</p>
+      </div>
+      <div class="callout" data-callout="rotor" data-side="left" data-at="0.45">
+        <span class="callout__k">02 · Rotor</span>
+        <h3>Rotor puissant</h3>
+        <p>Une bonne efficacité de coupe, et une conception qui facilite l’utilisation comme le nettoyage.</p>
+      </div>
+      <div class="callout" data-callout="led" data-side="right" data-at="0.5">
+        <span class="callout__k">03 · Éclairage</span>
+        <h3>LED</h3>
+        <p>L’éclairage LED améliore la visibilité du champ opératoire.</p>
+      </div>
+      <div class="callout" data-callout="head" data-side="left" data-at="0.55">
+        <span class="callout__k">04 · Tête</span>
+        <h3>Miniature et profilée</h3>
+        <p>Accès facilité aux zones difficiles, refroidissement air/eau et système anti-reflux.</p>
+      </div>
+      <div class="callout" data-callout="body" data-side="left" data-at="0.6">
+        <span class="callout__k">05 · Pièce à main</span>
+        <h3>Grande vitesse</h3>
+        <p>Pour les préparations et les finitions courantes au fauteuil.</p>
+      </div>
+      <div class="callout" data-callout="coupling" data-side="right" data-at="0.65">
+        <span class="callout__k">06 · Raccord</span>
+        <h3>Quatre trous (4T)</h3>
+        <p>S’adapte aux cordons à raccord quatre trous. Aussi disponible en version 2T.</p>
+      </div>
+
+      <div class="beat beat--caption" data-beat="0.79,0.9">
+        <p class="eyebrow" style="justify-content:center">Assemblage</p>
+        <p class="h3">Une coupe <span class="serif">précise</span> au fauteuil</p>
+      </div>
+
+      <div class="beat beat--outro" data-beat="0.9,2">
+        <div class="container">
+          <div>
+            <p class="eyebrow">Nord Kyn · Témara</p>
+            <h2 class="h1">Votre source de confiance pour le <span class="serif">matériel dentaire</span></h2>
+            <div class="btn-row" style="margin-top:36px">
+              <a class="btn btn--primary" href="/produit.html?id=476" data-magnetic>Voir la turbine <Icon name="arrow" /></a>
+              <a class="btn btn--ghost" href="#produits">Tous les produits</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage__hint" data-hint data-beat="-1,0.15" aria-hidden="true">
+        <span class="stage__hint-pill">
+          <span class="hint-fine">Glissez pour faire pivoter · Cliquez pour ouvrir</span>
+          <span class="hint-touch">Glissez pour pivoter · Touchez pour ouvrir</span>
+        </span>
+      </div>
+
+      <div class="scroll-cue" data-beat="-1,0.08" aria-hidden="true"><span>Défiler</span><i></i></div>
+      <div class="stage__progress" data-progress></div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-label="Nos marques">
+    <div class="marquee__track">
+      {
+        [0, 1].map((k) => (
+          <div class="marquee__group" aria-hidden={k === 1 ? 'true' : undefined}>
+            {marquee.map((b) => (
+              <span class="marquee__item">{b}</span>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- Présentation -->
+  <section class="section" id="presentation">
+    <div class="container">
+      <div class="intro">
+        <div>
+          <p class="eyebrow" data-reveal><span class="num">01</span> Nord Kyn</p>
+          <h2 class="h2" data-split>Votre partenaire pour la <span class="serif">pratique dentaire</span></h2>
+        </div>
+        <div class="intro__text">
+          {ABOUT.intro.map((p, i) => <p data-reveal style={`--d:${0.1 + i * 0.1}s`}>{p}</p>)}
+          <p data-reveal style="--d:.3s">{SITE.footer2}</p>
+          <div class="btn-row" data-reveal style="--d:.4s">
+            <a class="btn btn--ghost" href="/a-propos.html">En savoir plus <Icon name="arrow" /></a>
+          </div>
+        </div>
+      </div>
+      <div class="facts">
+        {
+          FACTS.map((f, i) => (
+            <div class="fact" data-reveal style={`--d:${i * 0.08}s`}>
+              <div class="fact__value">{f.value}</div>
+              <div class="fact__label">{f.label}</div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Catégories -->
+  <section class="section" id="categories" style="padding-top:0">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" data-reveal><span class="num">02</span> Nos catégories</p>
+          <h2 class="h2" data-split>Tout l’essentiel pour votre <span class="serif">pratique</span></h2>
+        </div>
+        <p data-reveal>Matériel, consommables et équipements dentaires : quatorze univers, du fauteuil au laboratoire.</p>
+      </div>
+      <div class="cats">
+        {
+          CATEGORIES.map((c, i) => (
+            <a class={`ccard${i < 2 ? ' ccard--wide' : ''}`} href={categoryHref(c)} data-reveal style={`--d:${(i % 4) * 0.06}s`}>
+              <div class="ccard__media">
+                <img src={c.image} alt="" loading="lazy" decoding="async" />
+              </div>
+              <div class="ccard__body">
+                <span class="ccard__num">{String(i + 1).padStart(2, '0')}</span>
+                <h3>{c.name}</h3>
+                <p>{c.text}</p>
+                <span class="ccard__meta">
+                  {c.count > 0 ? `${c.count} produit${c.count > 1 ? 's' : ''}` : 'Sur demande'}
+                  <Icon name="arrow" />
+                </span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Produits -->
+  <section class="section" id="produits" style="padding-top:0">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" data-reveal><span class="num">03</span> Nos produits</p>
+          <h2 class="h2" data-split>Découvrez notre <span class="serif">sélection</span></h2>
+        </div>
+        <p data-reveal>Composites, ciments, empreintes, endodontie, orthodontie, hygiène, instruments… Recherchez, filtrez, ajoutez au panier.</p>
+      </div>
+      <Shop chips />
+    </div>
+  </section>
+
+  <!-- Pourquoi Nord Kyn -->
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" data-reveal><span class="num">04</span> Pourquoi Nord Kyn</p>
+          <h2 class="h2" data-split>Plus qu’une boutique, un <span class="serif">partenaire</span></h2>
+        </div>
+        <p data-reveal>{SITE.footer2}</p>
+      </div>
+      <div class="pillars">
+        {
+          PILLARS.map((e, i) => (
+            <div class="card" data-reveal style={`--d:${i * 0.1}s`}>
+              <span class="card__num">0{i + 1}</span>
+              <div class="card__icon">
+                <Icon name={e.icon} />
+              </div>
+              <h3>{e.title}</h3>
+              <p>{e.text[0]}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Commander -->
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" data-reveal><span class="num">05</span> Commander</p>
+          <h2 class="h2" data-split>Votre commande en <span class="serif">trois étapes</span></h2>
+        </div>
+        <p data-reveal>Les prix sont indiqués en dirhams marocains (MAD) et incluent toutes taxes applicables.</p>
+      </div>
+      <ol class="steps-row">
+        {
+          ORDERING.map((s, i) => (
+            <li class="step" data-reveal style={`--d:${i * 0.1}s`}>
+              <span class="step__icon">
+                <Icon name={stepIcons[i]} />
+              </span>
+              <span class="step__num">Étape {i + 1}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="btn-row" style="margin-top:32px" data-reveal>
+        <a class="btn btn--ghost btn--sm" href="/cgv.html">Conditions Générales de Vente <Icon name="arrow" /></a>
+        <a class="btn btn--ghost btn--sm" href="/support.html">Centre de Support <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <CTA />
+
+  <script>
+    import { mountTurbineStage } from '../scripts/turbine-scene';
+    const stage = document.querySelector<HTMLElement>('[data-stage]');
+    if (stage) mountTurbineStage(stage);
+  </script>
+</Base>

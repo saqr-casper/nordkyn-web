@@ -1,0 +1,46 @@
+---
+import PageHero from './PageHero.astro';
+import { slugify } from '../data/catalogue';
+interface Props {
+  page: { eyebrow: string; title: string; intro: string; sections: { title: string; text: string[] }[]; outro?: string };
+  crumb: string;
+}
+const { page, crumb } = Astro.props;
+const [last, ...head] = page.title.replace(/\.$/, '').split(' ').reverse();
+---
+
+<PageHero eyebrow={page.eyebrow} crumbs={[{ label: crumb }]}>
+  <Fragment slot="title">{head.reverse().join(' ')}{' '}<span class="serif">{last}</span>.</Fragment>
+  <p class="lead" data-reveal style="--d:.2s">{page.intro}</p>
+</PageHero>
+
+<section class="section" style="padding-top:0">
+  <div class="container legal">
+    <nav class="legal__nav" aria-label="Sommaire">
+      {
+        page.sections.map((s, i) => (
+          <a href={`#${slugify(s.title)}`}>
+            <span>{String(i + 1).padStart(2, '0')}</span> {s.title}
+          </a>
+        ))
+      }
+    </nav>
+    <div class="legal__body">
+      {
+        page.sections.map((s, i) => (
+          <section id={slugify(s.title)} class="legal__item" data-reveal>
+            <h2>
+              <span>{String(i + 1).padStart(2, '0')}</span>
+              {s.title}
+            </h2>
+            {s.text.map((t) => (
+              <p>{t}</p>
+            ))}
+          </section>
+        ))
+      }
+      {page.outro && <p class="legal__outro" data-reveal>{page.outro}</p>}
+      <slot />
+    </div>
+  </div>
+</section>
